@@ -44,7 +44,7 @@ class DmCsvUtility
     public function rearrangeCsvValues(array $lines, array $fieldListArr): array
     {
         $out = [];
-        if (is_array($lines) && count($lines) > 0) {
+        if (count($lines) > 0) {
             // Analyse if first line is fieldnames.
             // Required is it that every value is either
             // 1) found in the list fieldsList in this class,
@@ -54,7 +54,10 @@ class DmCsvUtility
             // This is used if the incoming value is true in which case '+[value]'
             // adds that number to the field value (accummulation) and '=[value]'
             // overrides any existing value in the field
-            $first = $lines[0];
+            $first = reset($lines);
+            if (!is_array($first)) {
+                return $out;
+            }
             $dmConfigAddRecipFields = Typo3ConfVarsUtility::getDMConfigAddRecipFields();
             if ($dmConfigAddRecipFields !== '' && $dmConfigAddRecipFields !== '0') {
                 $fieldListArr = array_merge($fieldListArr, explode(',', $dmConfigAddRecipFields));
@@ -63,11 +66,9 @@ class DmCsvUtility
             $fieldOrder = [];
 
             foreach ($first as $v) {
-                $parts = preg_split('|[\[\]]|', (string)$v);
-                $fName = $parts[0] ?? '';
-                $fConf = $parts[1] ?? '';
-                $fName = trim($fName);
-                $fConf = trim($fConf);
+                $parts = preg_split('|[\[\]]|', (string)$v) ?: [];
+                $fName = trim($parts[0] ?? '');
+                $fConf = trim($parts[1] ?? '');
                 $fieldOrder[] = [$fName, $fConf];
                 if ($fName && !str_starts_with($fName, 'user_') && !in_array($fName, $fieldListArr)) {
                     $fieldName = 0;
@@ -75,38 +76,38 @@ class DmCsvUtility
                 }
             }
             // If not field list, then:
-            if ($fieldName === 0) {
+            if (!$fieldName) {
                 $fieldOrder = [
-                    ['name'],
-                    ['email'],
+                    ['name', ''],
+                    ['email', ''],
                 ];
             }
             // Re-map values
-            reset($lines);
-            if ($fieldName !== 0) {
-                // Advance pointer if the first line was field names
-                next($lines);
+            if ($fieldName) {
+                // Skip the first line if it contains field names
+                array_shift($lines);
             }
 
             $c = 0;
             foreach ($lines as $data) {
                 // Must be a line with content.
                 // This sorts out entries with one key which is empty. Those are empty lines.
-                if (count($data) > 1 || $data[0]) {
+                if (is_array($data) && (count($data) > 1 || !empty($data[0]))) {
                     // Traverse fieldOrder and map values over
                     foreach ($fieldOrder as $kk => $fN) {
-                        if (isset($fN[0])) {
-                            if (isset($fN[1])) {
+                        if ($fN[0]) {
+                            $value = trim((string)($data[$kk] ?? ''));
+                            if (($fN[1] ?? '') !== '') {
                                 // If is true
-                                if (trim((string)$data[$kk]) !== '' && trim((string)$data[$kk]) !== '0') {
+                                if ($value) {
                                     if (str_starts_with($fN[1], '=')) {
                                         $out[$c][$fN[0]] = trim(substr($fN[1], 1));
                                     } elseif (str_starts_with($fN[1], '+')) {
-                                        $out[$c][$fN[0]] += substr($fN[1], 1);
+                                        $out[$c][$fN[0]] = ($out[$c][$fN[0]] ?? 0) + (int)substr($fN[1], 1);
                                     }
                                 }
                             } else {
-                                $out[$c][$fN[0]] = trim((string)$data[$kk]);
+                                $out[$c][$fN[0]] = $value;
                             }
                         }
                     }

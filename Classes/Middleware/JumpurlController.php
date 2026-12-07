@@ -195,11 +195,11 @@ class JumpurlController implements MiddlewareInterface
                 if ($targetIndex >= 0) {
                     // Link (number)
                     $this->responseType = self::RESPONSE_TYPE_HREF;
-                    $targetUrl = $mailContent['html']['hrefs'][$targetIndex]['absRef'];
+                    $targetUrl = $mailContent['html']['hrefs'][$targetIndex]['absRef'] ?? '';
                 } else {
                     // Link (number, plaintext)
                     $this->responseType = self::RESPONSE_TYPE_PLAIN;
-                    $targetUrl = $mailContent['plain']['link_ids'][abs($targetIndex)];
+                    $targetUrl = $mailContent['plain']['link_ids'][abs($targetIndex)] ?? '';
                 }
             }
             $targetUrl = htmlspecialchars_decode(urldecode((string)$targetUrl));

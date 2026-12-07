@@ -36,7 +36,7 @@
 	"require-dev": {
 		"helhum/typo3-console": "^9.0",
 		"typo3/coding-standards": "^0.9",
-		"ssch/typo3-rector": "^3.17",
+		"ssch/typo3-rector": "^3.18",
 		"typo3/cms-core": "^14.3",
 		"typo3/cms-dashboard": "^14.3",
 		"typo3/cms-lowlevel": "^14.3",

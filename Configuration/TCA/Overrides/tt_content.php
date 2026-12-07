@@ -5,7 +5,9 @@ declare(strict_types=1);
 use DirectMailTeam\DirectMail\SelectCategories;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 // tt_content modified
 $ttContentCols = [

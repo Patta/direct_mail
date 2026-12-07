@@ -6,7 +6,9 @@ use DirectMailTeam\DirectMail\Form\Element\AnalyzeBounceMailCommandConfiguration
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 // https://docs.typo3.org/m/typo3/reference-coreapi/14.3/en-us/ExtensionArchitecture/BestPractices/ConfigurationFiles.html
 (function () {

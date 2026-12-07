@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use DirectMailTeam\DirectMail\Scheduler\AnalyzeBounceMailTaskListPasswordMaskingWrapper;
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 /*
  * TYPO3 exposes console commands as scheduler task types. This override

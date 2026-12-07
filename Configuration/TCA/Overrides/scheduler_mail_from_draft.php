@@ -6,7 +6,9 @@ use DirectMailTeam\DirectMail\Scheduler\MailFromDraft;
 use TYPO3\CMS\Core\Schema\Struct\SelectItem;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 ExtensionManagementUtility::addTCAcolumns(
     'tx_scheduler_task',

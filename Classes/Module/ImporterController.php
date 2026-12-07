@@ -42,7 +42,6 @@ use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Folder;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\SysLog\Type as SystemLogType;
-use TYPO3\CMS\Core\Type\Bitmask\Permission;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\File\ExtendedFileUtility;
@@ -84,10 +83,7 @@ final class ImporterController extends MainController
         $parsedBody = $request->getParsedBody();
 
         $this->id = (int)($parsedBody['id'] ?? $this->queryParams['id'] ?? 0);
-        $permsClause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $permsClause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
         $this->beUser = $this->getBackendUser();
 
@@ -108,7 +104,7 @@ final class ImporterController extends MainController
 
     public function indexAction(ModuleTemplate $view): ResponseInterface
     {
-        if (($this->id && $this->access) || ($this->isAdmin() && !$this->id)) {
+        if ($this->hasModuleAccess()) {
 
             $module = $this->getModulName();
 

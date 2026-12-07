@@ -41,7 +41,6 @@ use TYPO3\CMS\Core\Messaging\FlashMessageQueue;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Routing\InvalidRouteArgumentsException;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use TYPO3\CMS\Core\Type\Bitmask\Permission;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -110,10 +109,7 @@ final class DmailController extends MainController
         $this->sys_dmail_uid  = (int)($parsedBody['sys_dmail_uid']   ?? $queryParams['sys_dmail_uid'] ?? 0);
         $this->updatePageTree = (bool)($parsedBody['updatePageTree'] ?? $queryParams['updatePageTree'] ?? false);
 
-        $permsClause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $permsClause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
         // get the config from pageTS
         $this->params = BackendUtility::getPagesTSconfig($this->id)['mod.']['web_modules.']['dmail.'] ?? [];
@@ -182,7 +178,7 @@ final class DmailController extends MainController
         $this->params['pid'] = $this->id;
         $this->cshTable = '_MOD_' . $this->moduleName;
 
-        if (($this->id && $this->access) || ($this->isAdmin() && !$this->id)) {
+        if ($this->hasModuleAccess()) {
 
             $module = $this->getModulName();
 

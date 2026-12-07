@@ -48,10 +48,7 @@ final class ConfigurationController extends MainController
         $parsedBody = $request->getParsedBody();
 
         $this->id = (int)($parsedBody['id'] ?? $queryParams['id'] ?? 0);
-        $permsClause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $permsClause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
         $normalizedParams = $request->getAttribute('normalizedParams');
         $this->pageTS = $parsedBody['pageTS'] ?? $queryParams['pageTS'] ?? [];
@@ -69,7 +66,7 @@ final class ConfigurationController extends MainController
 
     public function indexAction(ModuleTemplate $view): ResponseInterface
     {
-        if (($this->id && $this->access) || ($this->isAdmin() && !$this->id)) {
+        if ($this->hasModuleAccess()) {
 
             $module = $this->getModulName();
 
@@ -132,12 +129,9 @@ final class ConfigurationController extends MainController
     public function updateConfigAction(ServerRequestInterface $request): ?ResponseInterface
     {
         $this->id = (int)($request->getParsedBody()['uid'] ?? 0);
-        $permsClause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $permsClause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
-        if (($this->id && $this->access || $this->isAdmin() && !$this->id) && $this->getBackendUser()->doesUserHaveAccess(BackendUtility::getRecord('pages', $this->id), 2)) {
+        if ($this->id > 0 && $this->access && $this->getBackendUser()->doesUserHaveAccess(BackendUtility::getRecord('pages', $this->id), Permission::PAGE_EDIT)) {
             $this->languageService = $this->getLanguageService();
             $this->pageTS = $request->getParsedBody()['pageTS'] ?? [];
             foreach (['includeMedia', 'flowedFormat', 'use_rdct', 'long_link_mode', 'enable_jump_url', 'jumpurl_tracking_privacy', 'enable_mailto_jump_url', 'showContentTitle', 'prependContentTitle'] as $checkboxName) {
@@ -180,7 +174,7 @@ final class ConfigurationController extends MainController
       */
     protected function updatePageTS(): void
     {
-        if ($this->getBackendUser()->doesUserHaveAccess(BackendUtility::getRecord('pages', $this->id), 2) && (is_array($this->pageTS) && count($this->pageTS))) {
+        if ($this->id > 0 && $this->getBackendUser()->doesUserHaveAccess(BackendUtility::getRecord('pages', $this->id), Permission::PAGE_EDIT) && (is_array($this->pageTS) && count($this->pageTS))) {
             $notificationQueue = $this->getFlashMessageQueue(FlashMessageQueue::NOTIFICATION_QUEUE);
             $done = false;
             if ($this->submit) {

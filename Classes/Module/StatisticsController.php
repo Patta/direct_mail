@@ -25,7 +25,6 @@ use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Messaging\FlashMessageQueue;
 use TYPO3\CMS\Core\Pagination\ArrayPaginator;
-use TYPO3\CMS\Core\Type\Bitmask\Permission;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -95,10 +94,7 @@ final class StatisticsController extends MainController
         $this->currentPageNumber = (int)($queryParams['currentPageNumber'] ?? 1);
         $this->currentPageNumber = $this->currentPageNumber > 0 ? $this->currentPageNumber : 1;
 
-        $permsClause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $permsClause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
         $this->siteUrl = $normalizedParams->getSiteUrl();
         $this->requestUri = $normalizedParams->getRequestUri();
@@ -148,7 +144,7 @@ final class StatisticsController extends MainController
 
     public function indexAction(ModuleTemplate $view): ResponseInterface
     {
-        if (($this->id && $this->access) || ($this->isAdmin() && !$this->id)) {
+        if ($this->hasModuleAccess()) {
 
             $module = $this->getModulName();
 

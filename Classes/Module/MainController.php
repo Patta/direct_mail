@@ -103,10 +103,7 @@ class MainController
         $this->sys_dmail_uid  = (int)($parsedBody['sys_dmail_uid']   ?? $queryParams['sys_dmail_uid'] ?? 0);
         $this->updatePageTree = (bool)($parsedBody['updatePageTree'] ?? $queryParams['updatePageTree'] ?? false);
 
-        $this->perms_clause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
-        $pageAccess = BackendUtility::readPageAccess($this->id, $this->perms_clause);
-        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
-        $this->access = is_array($this->pageinfo);
+        $this->initPageAccess();
 
         // get the config from pageTS
         $this->params = BackendUtility::getPagesTSconfig($this->id)['mod.']['web_modules.']['dmail.'] ?? [];
@@ -122,6 +119,24 @@ class MainController
         if ($this->updatePageTree) {
             BackendUtility::setUpdateSignal('updatePageTree');
         }
+    }
+
+    protected function readPageAccess(int $pageId, string $permsClause): array|false
+    {
+        return BackendUtility::readPageAccess($pageId, $permsClause);
+    }
+
+    protected function initPageAccess(): void
+    {
+        $this->perms_clause = $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
+        $pageAccess = $this->readPageAccess($this->id, $this->perms_clause);
+        $this->pageinfo = is_array($pageAccess) ? $pageAccess : [];
+        $this->access = is_array($pageAccess);
+    }
+
+    protected function hasModuleAccess(): bool
+    {
+        return $this->id === 0 || $this->access;
     }
 
     /**
@@ -250,10 +265,13 @@ class MainController
     {
         $dmLinks = [];
         $rows = GeneralUtility::makeInstance(PagesRepository::class)->getDMPages();
+        $permsClause = $this->perms_clause !== ''
+            ? $this->perms_clause
+            : $this->getBackendUser()->getPagePermsClause(Permission::PAGE_SHOW);
 
         if (count($rows)) {
             foreach ($rows as $row) {
-                if ($this->getBackendUser()->doesUserHaveAccess(BackendUtility::getRecord('pages', (int)$row['uid']), 2)) {
+                if (is_array($this->readPageAccess((int)$row['uid'], $permsClause))) {
                     $dmLinks[] = [
                         'id' => $row['uid'],
                         'url' => $this->buildUriFromRoute($this->moduleName, ['id' => $row['uid'], 'updatePageTree' => '1']),

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-defined('TYPO3') || die();
+if (!defined('TYPO3')) {
+    die();
+}
 
 // pages modified
 $GLOBALS['TCA']['pages']['columns']['module']['config']['items'][] = [
